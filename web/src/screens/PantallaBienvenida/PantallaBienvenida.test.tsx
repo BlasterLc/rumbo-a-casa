@@ -71,7 +71,7 @@ describe('PantallaBienvenida', () => {
     renderPantalla();
     await userEvent.click(screen.getAllByRole('button', { name: 'Probar modo demo' })[0]);
     expect(await screen.findByText('pantalla resultado')).toBeInTheDocument();
-    expect(JSON.parse(window.localStorage.getItem('rumbo-sesion') ?? '{}').esDemo).toBe(true);
+    expect(JSON.parse(window.localStorage.getItem('rumbo-demo') ?? '{}').esDemo).toBe(true);
   });
 
   it('con sesión previa no ofrece el demo (no pisa la conversación) y ofrece seguir', async () => {

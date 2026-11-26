@@ -32,6 +32,10 @@ function Sonda() {
       <button onClick={() => cambiarIdioma('en')}>en</button>
       <button onClick={() => cambiarIdioma('es')}>es</button>
       <button onClick={() => s.activarDemo()}>demo</button>
+      <button onClick={() => s.salirDemo()}>salir</button>
+      <button onClick={() => s.marcarDocumento('DS49:Otro', true)}>marcar</button>
+      <button onClick={() => s.guardarFolio('OTRO-1')}>folio-demo</button>
+      <div data-testid="tiene-propia">{String(s.tieneSesionPropia)}</div>
       <pre data-testid="estado-json">{JSON.stringify({ transcript: s.transcript, eventos: s.eventos, resultados: s.resultados })}</pre>
       <div data-testid="folio">{s.seguimiento.folio ?? ''}</div>
       <div data-testid="etapa">{s.seguimiento.etapa}</div>
@@ -210,5 +214,120 @@ describe('SesionProvider', () => {
       throw new Error('QuotaExceededError');
     });
     expect(() => conProveedores()).not.toThrow();
+  });
+});
+
+const SESION_PROPIA = {
+  sessionId: 'propia-1',
+  transcript: [{ id: '1', autor: 'persona', texto: 'Tengo 45 UF' }],
+  eventos: [],
+  perfil: { ...PERFIL_DESCONOCIDO, ahorroUF: 45 },
+  resultados: [resultado('DS49', 'elegible')],
+  plan: [],
+  documentosListos: { 'DS49:Cédula': true },
+  seguimiento: { etapa: 'postule', folio: 'MI-123' },
+  esDemo: false,
+};
+const sembrar = (valor: unknown = SESION_PROPIA) => window.localStorage.setItem('rumbo-sesion', JSON.stringify(valor));
+const leer = (clave: string) => JSON.parse(window.localStorage.getItem(clave) ?? 'null');
+const pulsar = (nombre: string) => userEvent.click(screen.getByRole('button', { name: nombre }));
+
+describe('SesionProvider: el demo no toca la sesión propia', () => {
+  beforeEach(() => window.localStorage.clear());
+  afterEach(() => vi.restoreAllMocks());
+
+  it('activar y salir deja la sesión propia idéntica', async () => {
+    sembrar();
+    conProveedores();
+    await pulsar('demo');
+    expect(screen.getByTestId('folio')).toHaveTextContent(FOLIO_DEMO);
+    expect(leer('rumbo-sesion')).toEqual(SESION_PROPIA);
+    await pulsar('salir');
+    expect(screen.getByTestId('folio')).toHaveTextContent('MI-123');
+    expect(leer('rumbo-sesion')).toEqual(SESION_PROPIA);
+    expect(leer('rumbo-demo')).toBeNull();
+  });
+
+  it('marcar documentos y folio en el demo cambia solo el demo', async () => {
+    sembrar();
+    conProveedores();
+    await pulsar('demo');
+    await pulsar('marcar');
+    await pulsar('folio-demo');
+    expect(leer('rumbo-demo').seguimiento.folio).toBe('OTRO-1');
+    expect(leer('rumbo-demo').documentosListos['DS49:Otro']).toBe(true);
+    expect(leer('rumbo-sesion')).toEqual(SESION_PROPIA);
+  });
+
+  it('recargar mantiene el demo, y salir devuelve la sesión propia', async () => {
+    sembrar();
+    const primera = conProveedores();
+    await pulsar('demo');
+    primera.unmount();
+    conProveedores();
+    expect(screen.getByTestId('folio')).toHaveTextContent(FOLIO_DEMO);
+    await pulsar('salir');
+    expect(screen.getByTestId('folio')).toHaveTextContent('MI-123');
+  });
+
+  it('borrar los datos borra la sesión propia y el demo', async () => {
+    sembrar();
+    conProveedores();
+    await pulsar('demo');
+    await pulsar('borrar');
+    expect(leer('rumbo-demo')).toBeNull();
+    expect(leer('rumbo-sesion').transcript).toEqual([]);
+    expect(screen.getByTestId('tiene-propia')).toHaveTextContent('false');
+  });
+
+  it('tieneSesionPropia no cuenta la conversación del demo', async () => {
+    conProveedores();
+    await pulsar('demo');
+    expect(screen.getByTestId('tiene-propia')).toHaveTextContent('false');
+  });
+
+  it('una sesión guardada en modo demo por la versión anterior pasa a rumbo-demo', () => {
+    sembrar({ ...SESION_PROPIA, esDemo: true });
+    conProveedores();
+    expect(leer('rumbo-demo').esDemo).toBe(true);
+    expect(leer('rumbo-sesion').transcript).toEqual([]);
+  });
+
+  it.each(['no es json', '{}', '{"esDemo":true}'])('ignora un rumbo-demo inválido: %s', (bruto) => {
+    sembrar();
+    window.localStorage.setItem('rumbo-demo', bruto);
+    conProveedores();
+    expect(screen.getByTestId('folio')).toHaveTextContent('MI-123');
+  });
+
+  it('cambiar de idioma con el demo activo no toca la sesión propia', async () => {
+    sembrar();
+    conProveedores();
+    await pulsar('demo');
+    await pulsar('en');
+    expect(leer('rumbo-sesion')).toEqual(SESION_PROPIA);
+  });
+
+  it('con localStorage bloqueado, entrar y salir del demo conserva la sesión en memoria', async () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceededError'); });
+    vi.spyOn(chatClient, 'enviarMensaje').mockResolvedValue({
+      ok: true, respuesta: 'Anotado.', perfil: PERFIL_DESCONOCIDO, resultados: [], plan: [],
+    });
+    conProveedores();
+    await pulsar('enviar');
+    await pulsar('demo');
+    await pulsar('salir');
+    expect(screen.getByTestId('transcript-length')).toHaveTextContent('2');
+  });
+
+  it('una respuesta que llega con el demo activo queda en la sesión propia', async () => {
+    let responder!: (r: chatClient.ChatResultado) => void;
+    vi.spyOn(chatClient, 'enviarMensaje').mockReturnValue(new Promise((ok) => { responder = ok; }));
+    conProveedores();
+    await pulsar('enviar');
+    await pulsar('demo');
+    responder({ ok: true, respuesta: 'Anotado.', perfil: PERFIL_DESCONOCIDO, resultados: [], plan: [] });
+    await waitFor(() => expect(leer('rumbo-sesion').transcript).toHaveLength(2));
+    expect(screen.getByTestId('transcript-length')).toHaveTextContent('9');
   });
 });
