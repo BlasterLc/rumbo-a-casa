@@ -103,14 +103,30 @@ function esDemoValido(estado: EstadoSesion | undefined): estado is EstadoSesion 
   );
 }
 
-function cargarSesiones(): { propia: EstadoSesion; demo: EstadoSesion | undefined } {
-  const propia = leerStorage(CLAVE_PROPIA);
-  // La versión anterior guardaba el demo encima de la sesión propia: se mueve a su lugar.
-  const demo = propia?.esDemo ? propia : leerStorage(CLAVE_DEMO);
+/**
+ * La versión anterior ponía el demo encima de la sesión: conservaba el identificador y los turnos
+ * reales, y marcaba con `demo` los ficticios. Aquí se separan. El perfil, los documentos y el folio
+ * guardados eran los del demo; el perfil vuelve del servidor con el siguiente mensaje, si lo tenía.
+ */
+function separarSesionAnterior(anterior: EstadoSesion): { propia: EstadoSesion; demo: EstadoSesion } {
+  const turnos: (TurnoChat & { demo?: boolean })[] = Array.isArray(anterior.transcript) ? anterior.transcript : [];
+  const nueva = sesionNueva();
   return {
-    propia: !propia || propia.esDemo ? sesionNueva() : propia,
-    demo: esDemoValido(demo) ? demo : undefined,
+    propia: {
+      ...nueva,
+      sessionId: anterior.sessionId ?? nueva.sessionId,
+      transcript: turnos.filter((turno) => !turno.demo),
+    },
+    demo: { ...anterior, sessionId: crearId(), transcript: turnos.filter((turno) => turno.demo) },
   };
+}
+
+function cargarSesiones(): { propia: EstadoSesion; demo: EstadoSesion | undefined } {
+  const guardada = leerStorage(CLAVE_PROPIA);
+  const { propia, demo } = guardada?.esDemo
+    ? separarSesionAnterior(guardada)
+    : { propia: guardada ?? sesionNueva(), demo: leerStorage(CLAVE_DEMO) };
+  return { propia, demo: esDemoValido(demo) ? demo : undefined };
 }
 
 /** Los campos de `EstadoSesion` son los del demo cuando está activo, y si no los de la sesión propia. */

@@ -286,11 +286,39 @@ describe('SesionProvider: el demo no toca la sesión propia', () => {
     expect(screen.getByTestId('tiene-propia')).toHaveTextContent('false');
   });
 
-  it('una sesión guardada en modo demo por la versión anterior pasa a rumbo-demo', () => {
-    sembrar({ ...SESION_PROPIA, esDemo: true });
+  // La versión anterior ponía el demo encima de la sesión: conservaba el identificador y los turnos
+  // reales, y marcaba con `demo` los ficticios.
+  const turnoDemo = { id: 'd1', autor: 'agente', texto: 'Activamos el modo demo', demo: true };
+
+  it('de una sesión en demo de la versión anterior recupera el identificador y los turnos propios', () => {
+    sembrar({ ...SESION_PROPIA, esDemo: true, transcript: [...SESION_PROPIA.transcript, turnoDemo] });
     conProveedores();
+    const propia = leer('rumbo-sesion');
+    expect(propia.sessionId).toBe('propia-1');
+    expect(propia.transcript).toEqual(SESION_PROPIA.transcript);
+    expect(propia.esDemo).toBe(false);
+    // El perfil, los documentos y el folio guardados eran los ficticios: no pasan a la propia.
+    expect(propia.resultados).toEqual([]);
+    expect(propia.documentosListos).toEqual({});
+    expect(propia.seguimiento.folio).toBeUndefined();
+    expect(screen.getByTestId('tiene-propia')).toHaveTextContent('true');
     expect(leer('rumbo-demo').esDemo).toBe(true);
+    expect(leer('rumbo-demo').sessionId).not.toBe('propia-1');
+  });
+
+  it('una sesión anterior con solo turnos de demo no cuenta como conversación propia', () => {
+    sembrar({ ...SESION_PROPIA, esDemo: true, transcript: [turnoDemo] });
+    conProveedores();
     expect(leer('rumbo-sesion').transcript).toEqual([]);
+    expect(screen.getByTestId('tiene-propia')).toHaveTextContent('false');
+  });
+
+  it('una sesión anterior en demo y sin conversación guardada no rompe la app', () => {
+    sembrar({ esDemo: true });
+    conProveedores();
+    expect(leer('rumbo-sesion').transcript).toEqual([]);
+    expect(leer('rumbo-sesion').sessionId).toEqual(expect.any(String));
+    expect(leer('rumbo-demo')).toBeNull();
   });
 
   it.each(['no es json', '{}', '{"esDemo":true}'])('ignora un rumbo-demo inválido: %s', (bruto) => {
