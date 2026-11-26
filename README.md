@@ -94,7 +94,7 @@ Browser ──► CloudFront ──┬─► S3 (single-page app)
 
 | Route | Purpose |
 |---|---|
-| `POST /api/chat` | One conversation turn. Body: session id, message and optional `idioma` (`es` or `en`). Clean `400`, `405`, `429`, `503` and `500` responses, localized. |
+| `POST /api/chat` | One conversation turn. Body: session id, message and optional `idioma` (`es` or `en`). Clean `400`, `405`, `429`, `503` and `500` responses, localized. If the model fails after saving new details, they are kept and returned with a fixed message (`200`); `503` means nothing new was captured. |
 | `POST /api/voz` | Synthesizes speech for an assistant message. |
 | `GET /api/demo` | A replayable conversation with a **fictional family**. The assistant lines are fixed, but every verdict and checklist is computed by the real rules engine. It needs no Bedrock or DynamoDB. |
 | `GET /api/hello` | Health check. |

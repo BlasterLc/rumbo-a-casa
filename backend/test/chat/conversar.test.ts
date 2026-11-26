@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import type { Message } from '@aws-sdk/client-bedrock-runtime';
+import type { ConverseCommandOutput, Message } from '@aws-sdk/client-bedrock-runtime';
 import {
   MAX_VUELTAS_HERRAMIENTAS,
   RESPUESTA_RESPALDO,
@@ -226,5 +226,62 @@ describe('conversar', () => {
     const salida = await conversar(invocar, MODELO, { ...entrada('hi'), idioma: 'en' });
     expect(salida.respuesta).toBe(MENSAJES_CHAT.en.respaldo);
     expect(MENSAJES_CHAT.es.respaldo).toBe(RESPUESTA_RESPALDO);
+  });
+});
+
+describe('conversar cuando Bedrock falla a mitad del turno', () => {
+  const anota = () => respuestaHerramienta('actualizar_perfil', { ahorroUF: 120 });
+
+  it('si ya anotó un dato, devuelve lo entendido con el aviso fijo', async () => {
+    const falla = new Error('TimeoutError');
+    const invocar = vi.fn().mockResolvedValueOnce(anota()).mockRejectedValueOnce(falla);
+    const salida = await conversar(invocar, MODELO, entrada('Tengo 120 UF'));
+    expect(salida.perfil.ahorroUF).toBe(120);
+    expect(salida.respuesta).toBe(MENSAJES_CHAT.es.respuestaCortada);
+    expect(salida.fallo).toBe(falla);
+    expect(salida.historial.map((m) => m.role)).toEqual(['user', 'assistant', 'user', 'assistant']);
+    expect(salida.historial.at(-1)).toEqual({ role: 'assistant', content: [{ text: MENSAJES_CHAT.es.respuestaCortada }] });
+  });
+
+  it('el aviso sale en el idioma pedido', async () => {
+    const invocar = vi.fn().mockResolvedValueOnce(anota()).mockRejectedValueOnce(new Error('x'));
+    const salida = await conversar(invocar, MODELO, { ...entrada('I have 120 UF'), idioma: 'en' });
+    expect(salida.respuesta).toBe(MENSAJES_CHAT.en.respuestaCortada);
+  });
+
+  it('si la herramienta no cambió el perfil, propaga el error', async () => {
+    const invocar = vi
+      .fn()
+      .mockResolvedValueOnce(respuestaHerramienta('evaluar_elegibilidad', {}))
+      .mockRejectedValueOnce(new Error('ThrottlingException'));
+    await expect(conversar(invocar, MODELO, entrada('hola'))).rejects.toThrow('ThrottlingException');
+  });
+
+  it('si repiten un dato que ya estaba guardado, propaga el error', async () => {
+    const invocar = vi.fn().mockResolvedValueOnce(anota()).mockRejectedValueOnce(new Error('ThrottlingException'));
+    const guardado = { ...entrada('Tengo 120 UF'), perfil: { ...PERFIL_VACIO, ahorroUF: 120 } };
+    await expect(conversar(invocar, MODELO, guardado)).rejects.toThrow('ThrottlingException');
+  });
+
+  it('si falla en el reintento por respuesta vacía, el historial sigue alternando roles', async () => {
+    // Sin texto junto a la herramienta: si lo hubiera, `conversar` lo usaría como respuesta y no reintentaría.
+    const anotaSinTexto = {
+      stopReason: 'tool_use',
+      output: {
+        message: {
+          role: 'assistant',
+          content: [{ toolUse: { toolUseId: 'tu-1', name: 'actualizar_perfil', input: { ahorroUF: 120 } } }],
+        },
+      },
+    } as unknown as ConverseCommandOutput;
+    const invocar = vi
+      .fn()
+      .mockResolvedValueOnce(anotaSinTexto)
+      .mockResolvedValueOnce(respuestaTexto(''))
+      .mockRejectedValueOnce(new Error('x'));
+    const salida = await conversar(invocar, MODELO, entrada('Tengo 120 UF'));
+    expect(invocar).toHaveBeenCalledTimes(3);
+    expect(salida.historial.map((m) => m.role)).toEqual(['user', 'assistant', 'user', 'assistant']);
+    expect(salida.perfil.ahorroUF).toBe(120);
   });
 });
