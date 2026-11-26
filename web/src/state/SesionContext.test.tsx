@@ -300,6 +300,15 @@ describe('SesionProvider: el demo no toca la sesión propia', () => {
     expect(screen.getByTestId('folio')).toHaveTextContent('MI-123');
   });
 
+  it('ignora un rumbo-demo al que le faltan los documentos: las pantallas se romperían al leerlos', () => {
+    sembrar();
+    window.localStorage.setItem('rumbo-demo', JSON.stringify({
+      esDemo: true, transcript: [], eventos: [], resultados: [], plan: [], perfil: {}, seguimiento: {},
+    }));
+    conProveedores();
+    expect(screen.getByTestId('folio')).toHaveTextContent('MI-123');
+  });
+
   it('cambiar de idioma con el demo activo no toca la sesión propia', async () => {
     sembrar();
     conProveedores();

@@ -98,6 +98,7 @@ function esDemoValido(estado: EstadoSesion | undefined): estado is EstadoSesion 
     estado?.esDemo === true &&
     [estado.transcript, estado.eventos, estado.resultados, estado.plan].every(Array.isArray) &&
     esObjeto(estado.perfil) &&
+    esObjeto(estado.documentosListos) &&
     esObjeto(estado.seguimiento)
   );
 }
