@@ -170,6 +170,8 @@ export const en: DiccionarioTextos = {
       modoDemoTitulo: "You're in demo mode",
       modoDemoAviso: "This is a made-up family: the results come from the real rules engine, but they aren't your family's.",
       salirModoDemo: 'Start my conversation',
+      volverModoDemo: 'Back to my conversation',
+      modoDemoDatosGuardados: 'Your information is still saved in this browser.',
       errorGenerico: 'Something went wrong. Try again in a moment.',
       etiquetaConversacion: 'Conversation',
       etiquetaAvance: 'Interview progress',

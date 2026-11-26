@@ -84,6 +84,30 @@ describe('PantallaBienvenida', () => {
     expect(screen.getAllByRole('button', { name: 'Seguir donde quedaste' })).toHaveLength(2);
   });
 
+  const DEMO_GUARDADO = JSON.stringify({
+    sessionId: 'd', transcript: [{ id: 'd1', autor: 'agente', texto: 'demo' }], eventos: [], perfil: {},
+    resultados: [], plan: [], documentosListos: {}, seguimiento: { etapa: 'postule' }, esDemo: true,
+  });
+
+  it('con el demo activo y sin conversación propia, "Empezar" sale del demo', async () => {
+    window.localStorage.setItem('rumbo-demo', DEMO_GUARDADO);
+    renderPantalla();
+    await userEvent.click(screen.getAllByRole('button', { name: 'Empezar' })[0]);
+    expect(await screen.findByText('pantalla hablar')).toBeInTheDocument();
+    expect(window.localStorage.getItem('rumbo-demo')).toBeNull();
+  });
+
+  it('con el demo activo y conversación propia, "Seguir donde quedaste" vuelve a ella', async () => {
+    const propia = { sessionId: 'x', transcript: [{ id: '1', autor: 'persona', texto: 'hola' }] };
+    window.localStorage.setItem('rumbo-sesion', JSON.stringify(propia));
+    window.localStorage.setItem('rumbo-demo', DEMO_GUARDADO);
+    renderPantalla();
+    await userEvent.click(screen.getAllByRole('button', { name: 'Seguir donde quedaste' })[0]);
+    expect(await screen.findByText('pantalla hablar')).toBeInTheDocument();
+    expect(window.localStorage.getItem('rumbo-demo')).toBeNull();
+    expect(JSON.parse(window.localStorage.getItem('rumbo-sesion')!).transcript).toHaveLength(1);
+  });
+
   it('siempre muestra la frase de confianza completa', () => {
     renderPantalla();
     expect(

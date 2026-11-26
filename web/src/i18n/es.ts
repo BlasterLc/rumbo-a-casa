@@ -170,6 +170,8 @@ export const es: DiccionarioTextos = {
       modoDemoTitulo: 'Estás en modo demo',
       modoDemoAviso: 'Es una familia ficticia: los resultados salen del motor real, pero no son los de tu familia.',
       salirModoDemo: 'Empezar mi conversación',
+      volverModoDemo: 'Volver a mi conversación',
+      modoDemoDatosGuardados: 'Tus datos siguen guardados en este navegador.',
       errorGenerico: 'Algo no funcionó. Intenta de nuevo en un momento.',
       etiquetaConversacion: 'Conversación',
       etiquetaAvance: 'Avance de la entrevista',

@@ -24,8 +24,19 @@ const LIMITE_MENSAJE = 2000;
  * tiene su propio scroll, el campo queda anclado bajo ella y el avance vive en un panel lateral.
  */
 export function PantallaEntrevista() {
-  const { transcript, eventos, perfil, resultados, cargando, error, esDemo, enviarTurno, activarDemo, borrarDatos } =
-    useSesion();
+  const {
+    transcript,
+    eventos,
+    perfil,
+    resultados,
+    cargando,
+    error,
+    esDemo,
+    tieneSesionPropia,
+    enviarTurno,
+    activarDemo,
+    salirDemo,
+  } = useSesion();
   const t = useT();
   const escritorio = useEscritorio();
   const [borrador, setBorrador] = useState('');
@@ -93,16 +104,21 @@ export function PantallaEntrevista() {
   );
 
   // En modo demo no hay a quién escribirle: en vez del campo de mensaje se dice dónde se está y se
-  // ofrece salir a una conversación real (borrarDatos deja una sesión nueva).
+  // ofrece salir a la conversación propia, que el demo no toca.
   const avisoDemo = (
     <Alerta
       severity="info"
       titulo={t.pantallas.entrevista.modoDemoTitulo}
-      accion={t.pantallas.entrevista.salirModoDemo}
-      onAccion={borrarDatos}
+      accion={tieneSesionPropia ? t.pantallas.entrevista.volverModoDemo : t.pantallas.entrevista.salirModoDemo}
+      onAccion={salirDemo}
       accionAbajo
     >
       {t.pantallas.entrevista.modoDemoAviso}
+      {tieneSesionPropia && (
+        <Box component="span" sx={{ display: 'block', mt: 1, fontWeight: 600 }}>
+          {t.pantallas.entrevista.modoDemoDatosGuardados}
+        </Box>
+      )}
     </Alerta>
   );
 

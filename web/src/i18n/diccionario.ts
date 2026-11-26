@@ -135,6 +135,9 @@ export interface DiccionarioTextos {
       modoDemoTitulo: string;
       modoDemoAviso: string;
       salirModoDemo: string;
+      /** Botón para salir del demo cuando hay una conversación propia a la que volver. */
+      volverModoDemo: string;
+      modoDemoDatosGuardados: string;
       errorGenerico: string;
       /** Nombre accesible del registro de la conversación (escritorio). */
       etiquetaConversacion: string;
