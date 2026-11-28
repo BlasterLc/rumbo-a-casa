@@ -1,9 +1,9 @@
 /**
  * Prueba sobre la app publicada, sin cambiar nada desplegado.
  *  1) Recorrido normal en el navegador: corrección de ahorro y entrada/salida del demo.
- *  2) Falla a mitad de turno: se agota casi toda la cuota de peticiones por minuto del modelo con
- *     llamadas mínimas y se envía la corrección; Bedrock rechaza por sí mismo la llamada siguiente.
- *  3) Control: la cuota agotada desde la primera llamada.
+ *  2) Falla a mitad de turno: se provoca a propósito una limitación en la cuenta y se envía la
+ *     corrección; Bedrock rechaza por sí mismo una llamada posterior del turno.
+ *  3) Control: la limitación activa desde la primera llamada.
  * Las sesiones son ficticias y se borran al terminar.
  *
  * Uso: node --import <repo>/node_modules/tsx/dist/loader.mjs prod-test.mts <repo> <url> <tabla> <salida>
@@ -106,8 +106,8 @@ async function probarDemo(p: any) {
     documentos: Object.values(despues.documentosListos).filter(Boolean).length, folio: despues.seguimiento.folio, califica: califica(despues) };
 }
 
-/** Gasta la cuota de peticiones hasta el primer rechazo. */
-async function agotarCuota() {
+/** Provoca la limitación y vuelve al primer rechazo. */
+async function provocarLimitacion() {
   let aceptadas = 0;
   for (let i = 0; i < 40; i++) {
     try {
@@ -136,19 +136,19 @@ try {
   }
   await a.contexto.close();
 
-  // 2 y 3) Falla a mitad de turno por cuota y control
+  // 2 y 3) Falla a mitad de turno provocada y control
   const limite = Date.now() + 20 * 60_000;
   let pausa = 7;
   let capturas = 0;
   let controles = 0;
   while (Date.now() < limite && (capturas < 3 || controles < 1)) {
-    await espera(75); // la cuota se recupera
+    await espera(75); // se espera a que pase la limitación
     const f = await familia();
     if (!f.listo) { anotar('preparación fallida', f.estado); await f.contexto.close(); continue; }
     const esControl = controles < 1;
     if (esControl) await avanzar(f.pagina);
     await espera(65);
-    const aceptadas = await agotarCuota();
+    await provocarLimitacion();
     const w = esControl ? 0 : pausa;
     await espera(w);
     const enviado = ahora();
@@ -156,7 +156,7 @@ try {
     const item = await enTabla(f.id!);
     const respuesta: string = r.cuerpo?.respuesta ?? r.cuerpo?.mensaje ?? '';
     const tipo = r.estado === 200 && respuesta.startsWith(CORTADA) ? 'falla-a-mitad' : r.estado === 503 ? 'falla-primera-llamada' : r.estado === 200 ? 'sin-falla' : 'otro';
-    const intento = { enviado, esControl, pausa: w, cuotaGastada: aceptadas, tipo, http: r.estado, ahorroEnTabla: item?.perfil?.ahorroUF, mensajes: item?.mensajes, califica: r.cuerpo?.resultados ? califica(r.cuerpo) : undefined, sessionId: f.id };
+    const intento = { enviado, esControl, pausa: w, tipo, http: r.estado, ahorroEnTabla: item?.perfil?.ahorroUF, mensajes: item?.mensajes, califica: r.cuerpo?.resultados ? califica(r.cuerpo) : undefined, sessionId: f.id };
     resultados.intentos.push(intento);
     anotar('intento', JSON.stringify({ ...intento, sessionId: undefined }));
     if (tipo === 'falla-a-mitad') {

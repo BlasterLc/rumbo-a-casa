@@ -117,11 +117,11 @@ node --import ./node_modules/tsx/dist/loader.mjs /tmp/real-aws.mts "$PWD" rumbo-
 aws dynamodb delete-table --table-name rumbo-evidence-temp
 ```
 
-The script pauses between turns (`PAUSA_MS`, 25 s by default) to stay within a low Bedrock request quota.
+The script pauses between turns (`PAUSA_MS`, 25 s by default) to avoid throttling.
 
 ### 4. A real mid-turn failure on the deployed Lambda
 
-The after run changed nothing that was deployed. The account allows 10 requests per minute for the model, and a chat turn needs two or three. [`prod/prod-test.mts`](prod/prod-test.mts) spends that quota with one-token calls and then sends the savings correction through the live app, in a browser. Bedrock itself throttles a later call of the same turn, after the model has recorded the correction.
+The after run changed nothing that was deployed. [`prod/prod-test.mts`](prod/prod-test.mts) deliberately provokes throttling in the account and then sends the savings correction through the live app, in a browser. Bedrock itself throttles a later call of the same turn, after the model has recorded the correction.
 
 | Case, on the deployed Lambda | Before (`24820d1`) | After |
 | --- | --- | --- |
@@ -145,7 +145,7 @@ CloudWatch ([`prod/logs-cloudwatch.txt`](prod/logs-cloudwatch.txt)); the code lo
 
 Raw output: [`prod/salida.txt`](prod/salida.txt) and [`prod/results.json`](prod/results.json). Screens: [cut-off answer](prod/5-falla-real-1-chat.png), [result](prod/5-falla-real-1-resultado.png), [error](prod/6-control-chat.png), [demo](prod/3-demo.png). The test sessions were fictional and were deleted afterwards.
 
-Run it only against your own stack: it exhausts the model's request quota for about a minute at a time.
+Run it only against your own stack: it deliberately causes throttling. Fields about the account limits were removed from the published outputs.
 
 ## Deployed
 
@@ -153,7 +153,7 @@ The new version was deployed to AWS (Amazon CloudFront, AWS Lambda, Amazon Bedro
 
 ## Limits
 
-- On the deployed Lambda the failure was provoked by exhausting the request quota, so the error is a throttle. Demo mode was checked there only on the new version. The timeout case is covered by a test, not reproduced on AWS.
+- On the deployed Lambda the failure was provoked by deliberately causing throttling, so the error is a throttle. Demo mode was checked there only on the new version. The timeout case is covered by a test, not reproduced on AWS.
 - Only details the assistant had already recorded are kept. If the first model call fails, nothing new is saved.
 - The recommendation's alternative, a form path when the model is down, was not built.
 - The same review finding also covers timeouts and an off switch. They are not part of this change.

@@ -53,7 +53,7 @@ const handler = crearHandler(
   () => SIN_LIMITE,
 );
 
-// Pausa entre turnos: la cuota de peticiones de la cuenta es baja y sin ella responde ThrottlingException.
+// Pausa entre turnos para evitar ThrottlingException.
 const PAUSA_MS = Number(process.env.PAUSA_MS ?? 25_000);
 
 async function turno(sessionId: string, mensaje: string, conFalla: Falla) {

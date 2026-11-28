@@ -1,8 +1,8 @@
 2026-11-28T05:05:50.519Z recorrido: primer turno 200 true
 2026-11-28T05:06:25.174Z recorrido: {"correccionHttp":200,"ahorroEnTabla":120,"califica":["DS49","DS1","DS19","DS52"]}
-2026-11-28T05:08:55.479Z intento {"enviado":"2026-11-28T05:08:53.576Z","esControl":true,"pausa":0,"cuotaGastada":11,"tipo":"falla-primera-llamada","http":503,"ahorroEnTabla":12,"mensajes":1}
+2026-11-28T05:08:55.479Z intento {"enviado":"2026-11-28T05:08:53.576Z","esControl":true,"pausa":0,"tipo":"falla-primera-llamada","http":503,"ahorroEnTabla":12,"mensajes":1}
 2026-11-28T05:08:57.742Z demo: {"intactos":["sessionId","perfil","resultados","documentosListos","seguimiento"],"de":5,"documentos":1,"folio":"MI-123","califica":["DS49","DS19","DS52"]}
-2026-11-28T05:11:35.366Z intento {"enviado":"2026-11-28T05:11:31.279Z","esControl":false,"pausa":7,"cuotaGastada":11,"tipo":"falla-a-mitad","http":200,"ahorroEnTabla":120,"mensajes":2,"califica":["DS49","DS1","DS19","DS52"]}
-2026-11-28T05:14:15.226Z intento {"enviado":"2026-11-28T05:14:11.472Z","esControl":false,"pausa":7,"cuotaGastada":11,"tipo":"falla-a-mitad","http":200,"ahorroEnTabla":120,"mensajes":2,"califica":["DS49","DS1","DS19","DS52"]}
-2026-11-28T05:31:32.953Z intento {"enviado":"2026-11-28T05:31:30.035Z","esControl":false,"pausa":7,"cuotaGastada":11,"tipo":"falla-a-mitad","http":200,"ahorroEnTabla":120,"mensajes":2,"califica":["DS49","DS1","DS19","DS52"]}
+2026-11-28T05:11:35.366Z intento {"enviado":"2026-11-28T05:11:31.279Z","esControl":false,"pausa":7,"tipo":"falla-a-mitad","http":200,"ahorroEnTabla":120,"mensajes":2,"califica":["DS49","DS1","DS19","DS52"]}
+2026-11-28T05:14:15.226Z intento {"enviado":"2026-11-28T05:14:11.472Z","esControl":false,"pausa":7,"tipo":"falla-a-mitad","http":200,"ahorroEnTabla":120,"mensajes":2,"califica":["DS49","DS1","DS19","DS52"]}
+2026-11-28T05:31:32.953Z intento {"enviado":"2026-11-28T05:31:30.035Z","esControl":false,"pausa":7,"tipo":"falla-a-mitad","http":200,"ahorroEnTabla":120,"mensajes":2,"califica":["DS49","DS1","DS19","DS52"]}
 2026-11-28T05:31:35.711Z fin; sesiones de prueba borradas: 5

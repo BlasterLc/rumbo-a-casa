@@ -50,7 +50,7 @@ async function foto(p: any, nombre: string) {
   await p.screenshot({ path: `${salida}/${nombre}.png` });
 }
 const enTabla = async (sessionId: string) => (await dynamo.send(new GetCommand({ TableName: tabla, Key: { sessionId }, ConsistentRead: true }))).Item;
-async function agotarCuota() {
+async function provocarLimitacion() {
   let aceptadas = 0;
   for (let i = 0; i < 40; i++) {
     try {
@@ -81,13 +81,13 @@ try {
       // Más de dos minutos entre el primer turno y la medición, para que caigan en minutos distintos.
       await espera(135);
       const gasto = ahora();
-      const cuotaGastada = await agotarCuota();
+      await provocarLimitacion();
       await espera(7);
       const enviado = ahora();
       const http = await enviar(p, CORRECCION);
       const respondido = ahora();
       const item = await enTabla(id);
-      const intento = { intento: n, gasto, enviado, respondido, cuotaGastada, http, ahorroEnTabla: item?.perfil?.ahorroUF, mensajes: item?.mensajes };
+      const intento = { intento: n, gasto, enviado, respondido, http, ahorroEnTabla: item?.perfil?.ahorroUF, mensajes: item?.mensajes };
       resultados.intentos.push(intento);
       anotar('intento', JSON.stringify(intento));
       await foto(p, `antes-falla-${n}-chat`);
