@@ -1,0 +1,23 @@
+corrida 1
+  inicial  http=200 llamadas=3 ahorroUF=12 mensajes=1 califica=DS49,DS19,DS52
+  parcial  http=200 llamadas=2 ahorroUF=120 mensajes=2 califica=DS49,DS1,DS19,DS52
+           ValidationException: The provided model identifier is invalid.
+  control  http=503 llamadas=1 ahorroUF=120 mensajes=2 califica=DS49,DS1,DS19,DS52
+           ValidationException: The provided model identifier is invalid.
+corrida 2
+  inicial  http=200 llamadas=3 ahorroUF=12 mensajes=1 califica=DS49,DS19,DS52
+  parcial  http=200 llamadas=2 ahorroUF=120 mensajes=2 califica=DS49,DS1,DS19,DS52
+           ValidationException: The provided model identifier is invalid.
+  control  http=503 llamadas=1 ahorroUF=120 mensajes=2 califica=DS49,DS1,DS19,DS52
+           ValidationException: The provided model identifier is invalid.
+corrida 3
+  inicial  http=200 llamadas=3 ahorroUF=12 mensajes=1 califica=DS49,DS19,DS52
+  parcial  http=200 llamadas=2 ahorroUF=120 mensajes=2 califica=DS49,DS1,DS19,DS52
+           ValidationException: The provided model identifier is invalid.
+  control  http=503 llamadas=1 ahorroUF=120 mensajes=2 califica=DS49,DS1,DS19,DS52
+           ValidationException: The provided model identifier is invalid.
+MEDIDA corridas válidas: 3 de 3
+MEDIDA corrección guardada en DynamoDB: 3 de 3
+MEDIDA respuesta 200 con resultados: 3 de 3
+MEDIDA control (falla en la primera llamada) sin cambios y 503: 3 de 3
+JSON {"modelo":"us.anthropic.claude-haiku-4-5-20251001-v1:0","fecha":"2026-11-28T04:53:29.656Z","corridas":[{"corrida":1,"inicial":{"estado":200,"llamadas":3,"errorDeBedrock":"","ahorroUF":12,"mensajes":1,"elegibles":["DS49","DS19","DS52"]},"parcial":{"estado":200,"llamadas":2,"errorDeBedrock":"ValidationException: The provided model identifier is invalid.","ahorroUF":120,"mensajes":2,"elegibles":["DS49","DS1","DS19","DS52"]},"control":{"estado":503,"llamadas":1,"errorDeBedrock":"ValidationException: The provided model identifier is invalid.","ahorroUF":120,"mensajes":2,"elegibles":["DS49","DS1","DS19","DS52"]}},{"corrida":2,"inicial":{"estado":200,"llamadas":3,"errorDeBedrock":"","ahorroUF":12,"mensajes":1,"elegibles":["DS49","DS19","DS52"]},"parcial":{"estado":200,"llamadas":2,"errorDeBedrock":"ValidationException: The provided model identifier is invalid.","ahorroUF":120,"mensajes":2,"elegibles":["DS49","DS1","DS19","DS52"]},"control":{"estado":503,"llamadas":1,"errorDeBedrock":"ValidationException: The provided model identifier is invalid.","ahorroUF":120,"mensajes":2,"elegibles":["DS49","DS1","DS19","DS52"]}},{"corrida":3,"inicial":{"estado":200,"llamadas":3,"errorDeBedrock":"","ahorroUF":12,"mensajes":1,"elegibles":["DS49","DS19","DS52"]},"parcial":{"estado":200,"llamadas":2,"errorDeBedrock":"ValidationException: The provided model identifier is invalid.","ahorroUF":120,"mensajes":2,"elegibles":["DS49","DS1","DS19","DS52"]},"control":{"estado":503,"llamadas":1,"errorDeBedrock":"ValidationException: The provided model identifier is invalid.","ahorroUF":120,"mensajes":2,"elegibles":["DS49","DS1","DS19","DS52"]}}]}

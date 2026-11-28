@@ -1,0 +1,4 @@
+2026-11-28T05:08:52Z  Bedrock falló ThrottlingException: Too many requests, please wait before trying again.  [ThrottlingException]
+2026-11-28T05:11:33Z  Bedrock falló a mitad del turno; se guarda lo entendido ThrottlingException: Too many requests, please wait before trying again.  [ThrottlingException]
+2026-11-28T05:14:12Z  Bedrock falló a mitad del turno; se guarda lo entendido ThrottlingException: Too many requests, please wait before trying again.  [ThrottlingException]
+2026-11-28T05:31:30Z  Bedrock falló a mitad del turno; se guarda lo entendido ThrottlingException: Too many requests, please wait before trying again.  [ThrottlingException]

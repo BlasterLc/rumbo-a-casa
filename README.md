@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-705%20passing-1f7a4d" />
+  <img alt="Tests" src="https://img.shields.io/badge/tests-731%20passing-1f7a4d" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-1b4d8f" />
   <img alt="AWS" src="https://img.shields.io/badge/AWS-CloudFront%20%C2%B7%20Lambda%20%C2%B7%20Bedrock%20%C2%B7%20DynamoDB%20%C2%B7%20Polly-b5542e" />
   <img alt="Languages" src="https://img.shields.io/badge/UI-Espa%C3%B1ol%20%C2%B7%20English-555" />
@@ -36,6 +36,8 @@ https://github.com/user-attachments/assets/187125dc-3cef-44d8-b37d-617a950f89b6
 <p align="center"><sub>Also on <a href="https://www.youtube.com/watch?v=X4tJJVOv-VI">YouTube</a> · the real app, from the landing page to the papers to bring</sub></p>
 
 > 🏆 **Winner, Social Good category · AWS Zero to Shipped hackathon** · Track: Community · [Winners announcement](https://builder.aws.com/build/hackathons/e83e84e5-4f4c-383b-bbe9-4a15ac195d55/zero-to-shipped?tab=winners)
+
+> 🛠️ **Let the Agent Review You (November 2026):** after a Well-Architected review, a model failure no longer discards the details the assistant had already recorded. [Before, after and how to reproduce it](docs/well-architected/README.md)
 
 ## The problem
 
