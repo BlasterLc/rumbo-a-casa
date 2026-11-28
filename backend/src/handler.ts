@@ -97,6 +97,8 @@ async function atenderChat(event: APIGatewayProxyEventV2, deps: DependenciasChat
     });
   }
 
+  if (salida.fallo) console.error('Bedrock falló a mitad del turno; se guarda lo entendido', salida.fallo);
+
   await deps.repositorio.guardar({
     sessionId,
     perfil: salida.perfil,

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { handler, crearHandler, MAX_MENSAJES_POR_SESION, type DependenciasChat } from '../src/handler';
 import { RepositorioEnMemoria } from '../src/chat/sesion-repositorio';
+import { MENSAJES_CHAT } from '../src/chat/mensajes';
 import { respuestaHerramienta, respuestaTexto } from './chat/fakes';
 
 const evento = (rawPath: string) => ({ rawPath }) as APIGatewayProxyEventV2;
@@ -207,6 +208,61 @@ describe('POST /api/chat', () => {
     );
     expect(res.statusCode).toBe(500);
     expect(JSON.parse(res.body as string)).toEqual({ error: 'error_interno' });
+  });
+  const pedir = (h: ReturnType<typeof armar>['handlerChat'], sessionId: string, mensaje: string) =>
+    h(peticionChat(JSON.stringify({ sessionId, mensaje })));
+
+  const anotaYFalla = () =>
+    vi
+      .fn()
+      .mockResolvedValueOnce(respuestaHerramienta('actualizar_perfil', { ahorroUF: 120 }))
+      .mockRejectedValueOnce(new Error('TimeoutError'));
+
+  it('si Bedrock falla tras anotar un dato, responde 200, guarda y el turno siguiente recibe un historial válido', async () => {
+    const invocar = anotaYFalla().mockResolvedValueOnce(respuestaTexto('¿En qué región vives?'));
+    const { handlerChat, repositorio } = armar(invocar);
+    const sessionId = randomUUID();
+
+    const res = await pedir(handlerChat, sessionId, 'Tengo 120 UF');
+    expect(res.statusCode).toBe(200);
+    const cuerpo = JSON.parse(res.body as string);
+    expect(Object.keys(cuerpo).sort()).toEqual(['perfil', 'plan', 'respuesta', 'resultados']);
+    expect(cuerpo.respuesta).toBe(MENSAJES_CHAT.es.respuestaCortada);
+    expect(cuerpo.perfil.ahorroUF).toBe(120);
+    expect(cuerpo.resultados).toHaveLength(4);
+    const sesion = await repositorio.obtener(sessionId);
+    expect(sesion.perfil.ahorroUF).toBe(120);
+    expect(sesion.mensajes).toBe(1);
+
+    await pedir(handlerChat, sessionId, 'ok');
+    const enviados = invocar.mock.calls[2][0].messages as { role: string }[];
+    expect(enviados.map((m) => m.role)).toEqual(['user', 'assistant', 'user', 'assistant', 'user']);
+  });
+
+  it('si el presupuesto se agota a mitad del turno, guarda lo entendido', async () => {
+    const invocar = vi
+      .fn()
+      .mockResolvedValueOnce(respuestaHerramienta('actualizar_perfil', { ahorroUF: 120 }))
+      .mockImplementationOnce(
+        (_input: unknown, opciones?: { abortSignal?: AbortSignal }) =>
+          new Promise<never>((_resolver, rechazar) => {
+            opciones?.abortSignal?.addEventListener('abort', () => rechazar(opciones.abortSignal?.reason));
+          }),
+      );
+    const repositorio = new RepositorioEnMemoria();
+    const deps = { repositorio, invocar, modelId: 'modelo-de-prueba', presupuestoMs: 30 } as DependenciasChat;
+    const sessionId = randomUUID();
+
+    const res = await crearHandler(() => deps)(peticionChat(JSON.stringify({ sessionId, mensaje: 'Tengo 120 UF' })));
+
+    expect(res.statusCode).toBe(200);
+    expect((await repositorio.obtener(sessionId)).perfil.ahorroUF).toBe(120);
+  });
+
+  it('si el guardado falla tras una falla parcial, responde 500', async () => {
+    const { handlerChat, repositorio } = armar(anotaYFalla());
+    vi.spyOn(repositorio, 'guardar').mockRejectedValue(new Error('DynamoDB caído'));
+    expect((await pedir(handlerChat, randomUUID(), 'Tengo 120 UF')).statusCode).toBe(500);
   });
 });
 

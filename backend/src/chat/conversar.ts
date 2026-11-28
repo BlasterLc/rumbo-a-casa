@@ -38,6 +38,8 @@ export interface SalidaConversar {
   perfil: Perfil;
   historial: Message[];
   respuesta: string;
+  /** Solo en una salida parcial: el error del modelo que cortó el turno después de cambiar el perfil. */
+  fallo?: unknown;
 }
 
 const textoDe = (contenido: ContentBlock[]) =>
@@ -60,13 +62,27 @@ export async function conversar(
   const textosPrevios: string[] = [];
 
   for (let vuelta = 0; vuelta < MAX_VUELTAS_HERRAMIENTAS; vuelta++) {
-    const salida = await invocar({
-      modelId,
-      system: [{ text: construirSystemPrompt(idioma) }],
-      messages: [...enCurso],
-      toolConfig: { tools: HERRAMIENTAS },
-      inferenceConfig: { maxTokens: 1024, temperature: 0.3 },
-    });
+    let salida: ConverseCommandOutput;
+    try {
+      salida = await invocar({
+        modelId,
+        system: [{ text: construirSystemPrompt(idioma) }],
+        messages: [...enCurso],
+        toolConfig: { tools: HERRAMIENTAS },
+        inferenceConfig: { maxTokens: 1024, temperature: 0.3 },
+      });
+    } catch (error) {
+      // Sin datos nuevos no hay nada que rescatar: el error sigue su curso (503).
+      if (JSON.stringify(perfil) === JSON.stringify(entrada.perfil)) throw error;
+      // `enCurso` termina siempre en un turno `user`, así que cerrar con el aviso mantiene los roles alternados.
+      const respuesta = MENSAJES_CHAT[idioma].respuestaCortada;
+      return {
+        perfil,
+        historial: [...enCurso, { role: 'assistant', content: [{ text: respuesta }] }],
+        respuesta,
+        fallo: error,
+      };
+    }
     const contenido = salida.output?.message?.content ?? [];
     const pedidos = contenido.filter((bloque) => bloque.toolUse);
 

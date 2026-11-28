@@ -39,14 +39,18 @@ const BOTON_SECUNDARIO_SOBRE_AZUL = {
 /** Los botones de la Bienvenida: empezar o seguir donde quedó la persona. */
 function BotonesBienvenida({ sobreAzul = false }: { sobreAzul?: boolean }) {
   const navigate = useNavigate();
-  const { transcript, borrarDatos, activarDemo } = useSesion();
+  const { tieneSesionPropia, borrarDatos, activarDemo, salirDemo } = useSesion();
   const t = useT();
-  const tieneSesionPrevia = transcript.length > 0;
   const principal = sobreAzul ? BOTON_PRINCIPAL_SOBRE_AZUL : undefined;
   const secundario = sobreAzul ? BOTON_SECUNDARIO_SOBRE_AZUL : undefined;
-  return tieneSesionPrevia ? (
+  // La bienvenida habla siempre de la sesión propia: ir a la entrevista sale del demo.
+  const irAMiConversacion = () => {
+    salirDemo();
+    navigate('/hablar');
+  };
+  return tieneSesionPropia ? (
     <>
-      <Boton sx={principal} onClick={() => navigate('/hablar')}>
+      <Boton sx={principal} onClick={irAMiConversacion}>
         {t.pantallas.bienvenida.seguirDondeQuedaste}
       </Boton>
       <Boton variant="outlined" color="secondary" sx={secundario} onClick={borrarDatos}>
@@ -55,7 +59,7 @@ function BotonesBienvenida({ sobreAzul = false }: { sobreAzul?: boolean }) {
     </>
   ) : (
     <>
-      <Boton sx={principal} onClick={() => navigate('/hablar')}>
+      <Boton sx={principal} onClick={irAMiConversacion}>
         {t.pantallas.bienvenida.empezar}
       </Boton>
       {/* Para ver la app sin escribir datos propios: familia ficticia, veredictos reales del motor. */}

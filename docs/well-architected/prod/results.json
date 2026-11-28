@@ -1,0 +1,94 @@
+{
+  "url": "https://d26duk07atmc3z.cloudfront.net",
+  "modelo": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+  "inicio": "2026-11-28T05:05:42.319Z",
+  "recorrido": {
+    "correccionHttp": 200,
+    "ahorroEnTabla": 120,
+    "califica": [
+      "DS49",
+      "DS1",
+      "DS19",
+      "DS52"
+    ]
+  },
+  "intentos": [
+    {
+      "enviado": "2026-11-28T05:08:53.576Z",
+      "esControl": true,
+      "pausa": 0,
+      "cuotaGastada": 11,
+      "tipo": "falla-primera-llamada",
+      "http": 503,
+      "ahorroEnTabla": 12,
+      "mensajes": 1
+    },
+    {
+      "enviado": "2026-11-28T05:11:31.279Z",
+      "esControl": false,
+      "pausa": 7,
+      "cuotaGastada": 11,
+      "tipo": "falla-a-mitad",
+      "http": 200,
+      "ahorroEnTabla": 120,
+      "mensajes": 2,
+      "califica": [
+        "DS49",
+        "DS1",
+        "DS19",
+        "DS52"
+      ]
+    },
+    {
+      "enviado": "2026-11-28T05:14:11.472Z",
+      "esControl": false,
+      "pausa": 7,
+      "cuotaGastada": 11,
+      "tipo": "falla-a-mitad",
+      "http": 200,
+      "ahorroEnTabla": 120,
+      "mensajes": 2,
+      "califica": [
+        "DS49",
+        "DS1",
+        "DS19",
+        "DS52"
+      ]
+    },
+    {
+      "enviado": "2026-11-28T05:31:30.035Z",
+      "esControl": false,
+      "pausa": 7,
+      "cuotaGastada": 11,
+      "tipo": "falla-a-mitad",
+      "http": 200,
+      "ahorroEnTabla": 120,
+      "mensajes": 2,
+      "califica": [
+        "DS49",
+        "DS1",
+        "DS19",
+        "DS52"
+      ]
+    }
+  ],
+  "demo": {
+    "intactos": [
+      "sessionId",
+      "perfil",
+      "resultados",
+      "documentosListos",
+      "seguimiento"
+    ],
+    "de": 5,
+    "documentos": 1,
+    "folio": "MI-123",
+    "califica": [
+      "DS49",
+      "DS19",
+      "DS52"
+    ]
+  },
+  "fin": "2026-11-28T05:31:34.744Z",
+  "sesionesDePruebaBorradas": 5
+}

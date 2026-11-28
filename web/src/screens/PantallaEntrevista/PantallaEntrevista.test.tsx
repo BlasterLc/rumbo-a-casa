@@ -183,19 +183,28 @@ describe('PantallaEntrevista', () => {
     expect(screen.queryByRole('button', { name: 'Enviar' })).not.toBeInTheDocument();
   });
 
-  it('"Empezar mi conversación" sale del demo y devuelve el campo de mensaje con una sesión nueva', async () => {
-    vi.spyOn(chatClient, 'enviarMensaje').mockResolvedValue({
-      ok: false,
-      status: 503,
-      codigo: 'asistente_no_disponible',
-    });
+  it('con conversación propia, el demo avisa que los datos siguen guardados y salir la devuelve', async () => {
+    vi.spyOn(chatClient, 'enviarMensaje').mockResolvedValue({ ok: false, status: 503, codigo: 'asistente_no_disponible' });
     renderPantalla(<PantallaEntrevista />, { ruta: '/hablar' });
-    await userEvent.type(screen.getByLabelText('Escribe tu respuesta'), 'Hola');
+    await userEvent.type(screen.getByLabelText('Escribe tu respuesta'), 'Tengo 45 UF');
     await userEvent.click(screen.getByRole('button', { name: 'Enviar' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Probar modo demo' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Empezar mi conversación' }));
+    expect(await screen.findByText('Tus datos siguen guardados en este navegador.')).toBeInTheDocument();
+    expect(screen.queryByText('Tengo 45 UF')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Volver a mi conversación' }));
     expect(await screen.findByLabelText('Escribe tu respuesta')).toBeInTheDocument();
-    expect(screen.queryByText('Estás en modo demo')).not.toBeInTheDocument();
+    expect(screen.getByText('Tengo 45 UF')).toBeInTheDocument();
+  });
+
+  it('sin conversación propia, el demo ofrece empezarla y no promete datos guardados', async () => {
+    window.localStorage.setItem('rumbo-demo', JSON.stringify({
+      sessionId: 'd', transcript: [], eventos: [], perfil: PERFIL_DESCONOCIDO, resultados: [], plan: [],
+      documentosListos: {}, seguimiento: { etapa: 'postule' }, esDemo: true,
+    }));
+    renderPantalla(<PantallaEntrevista />, { ruta: '/hablar' });
+    expect(screen.queryByText('Tus datos siguen guardados en este navegador.')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Empezar mi conversación' }));
+    expect(await screen.findByLabelText('Escribe tu respuesta')).toBeInTheDocument();
   });
 });
 
