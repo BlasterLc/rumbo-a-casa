@@ -1,0 +1,4 @@
+2026-11-28T06:45:23Z Bedrock falló ThrottlingException: Too many requests, please wait before trying again.
+2026-11-28T06:49:03Z Bedrock falló ThrottlingException: Too many requests, please wait before trying again.
+2026-11-28T06:52:43Z Bedrock falló ThrottlingException: Too many requests, please wait before trying again.
+2026-11-28T06:56:22Z Bedrock falló ThrottlingException: Too many requests, please wait before trying again.

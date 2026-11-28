@@ -121,14 +121,18 @@ The script pauses between turns (`PAUSA_MS`, 25 s by default) to stay within a l
 
 ### 4. A real mid-turn failure on the deployed Lambda
 
-Nothing deployed was changed. The account allows 10 requests per minute for the model, and a chat turn needs two or three. [`prod/prod-test.mts`](prod/prod-test.mts) spends that quota with one-token calls and then sends the savings correction through the live app, in a browser. Bedrock itself throttles the second call of the turn.
+The after run changed nothing that was deployed. The account allows 10 requests per minute for the model, and a chat turn needs two or three. [`prod/prod-test.mts`](prod/prod-test.mts) spends that quota with one-token calls and then sends the savings correction through the live app, in a browser. Bedrock itself throttles a later call of the same turn, after the model has recorded the correction.
 
-| Case, on the deployed app | Result |
-| --- | --- |
-| Throttled after the model recorded the correction (3 of 3) | `200`, "answer got cut off" message, 120 UF in the production table, 4 programs |
-| Throttled on the first call (control, 1) | `503`, still 12 UF |
-| Demo mode opened from that error, then left | Session, profile, results, documents and file number intact |
-| Correction with no failure | `200`, 4 programs |
+| Case, on the deployed Lambda | Before (`24820d1`) | After |
+| --- | --- | --- |
+| Throttled mid-turn: correction kept | 0 of 4 (`503`, still 12 UF) | 3 of 3 (`200`, 120 UF, 4 programs) |
+| Throttled on the first call (control) | — | `503`, still 12 UF (1 run) |
+| Demo mode opened from the error, then left: data intact | — | Session, profile, results, documents and file number |
+| Correction with no failure | — | `200`, 4 programs |
+
+For the before, I redeployed commit `24820d1` for about 16 minutes, ran the same throttle and restored the current version, checking that the Lambda code hash and the web bundle matched the starting ones. The old code answers `503` whichever call fails, so each attempt was confirmed from Bedrock's own metrics: the turn consumed model tokens (4,663 to 9,356 input tokens per attempt, against 88 in a control where no turn call got through) and the Lambda ran for 1.1 to 2.2 seconds.
+
+Before: [raw output](prod-before/salida.txt), [metrics per attempt](prod-before/results.json), [CloudWatch](prod-before/logs-cloudwatch.txt), [chat](prod-before/chat.png), [result](prod-before/result.png), [script](prod-before/prod-before.mts).
 
 CloudWatch ([`prod/logs-cloudwatch.txt`](prod/logs-cloudwatch.txt)); the code logs in Spanish, and the second message means "Bedrock failed mid-turn; saving what was understood":
 
@@ -139,7 +143,7 @@ CloudWatch ([`prod/logs-cloudwatch.txt`](prod/logs-cloudwatch.txt)); the code lo
 2026-11-28T05:31:30Z  Bedrock falló a mitad del turno; se guarda lo entendido ThrottlingException: Too many requests, please wait before trying again.  [ThrottlingException]
 ```
 
-Raw output: [`prod/salida.txt`](prod/salida.txt) and [`prod/results.json`](prod/results.json). Screens: [cut-off answer](prod/5-falla-real-1-chat.png), [result](prod/5-falla-real-1-resultado.png), [error](prod/6-control-chat.png), [demo](prod/3-demo.png). The test sessions were fictional and were deleted afterwards. The old version was not run in production.
+Raw output: [`prod/salida.txt`](prod/salida.txt) and [`prod/results.json`](prod/results.json). Screens: [cut-off answer](prod/5-falla-real-1-chat.png), [result](prod/5-falla-real-1-resultado.png), [error](prod/6-control-chat.png), [demo](prod/3-demo.png). The test sessions were fictional and were deleted afterwards.
 
 Run it only against your own stack: it exhausts the model's request quota for about a minute at a time.
 
@@ -149,7 +153,7 @@ The new version was deployed to AWS (Amazon CloudFront, AWS Lambda, Amazon Bedro
 
 ## Limits
 
-- On the deployed Lambda the failure was provoked by exhausting the request quota, so the error is a throttle, and only the new version was run there. The timeout case is covered by a test, not reproduced on AWS.
+- On the deployed Lambda the failure was provoked by exhausting the request quota, so the error is a throttle. Demo mode was checked there only on the new version. The timeout case is covered by a test, not reproduced on AWS.
 - Only details the assistant had already recorded are kept. If the first model call fails, nothing new is saved.
 - The recommendation's alternative, a form path when the model is down, was not built.
 - The same review finding also covers timeouts and an off switch. They are not part of this change.
